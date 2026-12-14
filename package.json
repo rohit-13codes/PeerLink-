@@ -2,6 +2,7 @@
   "name": "peerlink",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "PeerLink — Decentralized Peer-to-Peer Communication and Intelligent Network Analytics Platform",
   "workspaces": [
     "apps/*",
