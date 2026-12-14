@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: peerlink-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-peerlink}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_in_production}
+      POSTGRES_DB: ${POSTGRES_DB:-peerlink}
+    volumes:
+      - peerlink_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-peerlink} -d ${POSTGRES_DB:-peerlink}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ml-service:
+    build:
+      context: ..
+      dockerfile: infrastructure/docker/ml-service.Dockerfile
+    container_name: peerlink-ml-service
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  signaling-server:
+    build:
+      context: ..
+      dockerfile: infrastructure/docker/signaling-server.Dockerfile
+    container_name: peerlink-signaling
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ml-service:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://app.peerlink.example}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-peerlink}:${POSTGRES_PASSWORD:-change_me_in_production}@postgres:5432/${POSTGRES_DB:-peerlink}
+      SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-peerlink_session}
+      STUN_URLS: ${STUN_URLS:-stun:stun.l.google.com:19302}
+      TURN_URLS: ${TURN_URLS:-}
+      TURN_SHARED_SECRET: ${TURN_SHARED_SECRET:-}
+      ML_SERVICE_URL: http://ml-service:8000
+    ports:
+      - "4000:4000"
+
+  web:
+    build:
+      context: ..
+      dockerfile: infrastructure/docker/web.Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-https://api.peerlink.example}
+        VITE_WS_URL: ${VITE_WS_URL:-wss://api.peerlink.example/ws}
+    container_name: peerlink-web
+    restart: unless-stopped
+    depends_on:
+      - signaling-server
+    ports:
+      - "8080:80"
+
+volumes:
+  peerlink_pgdata:

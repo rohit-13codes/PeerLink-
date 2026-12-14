@@ -1,0 +1,7 @@
+anon_transfer_id,experiment_id,scenario_code,file_size_bytes,chunk_size_bytes,duration_seconds,initial_throughput_bps,average_throughput_bps,reconnect_count,route_type,browser_family,transfer_success,status,failure_reason,started_at,ended_at,is_synthetic
+11111111-1111-4111-8111-111111111101,exp-lan-01,same_wifi,10485760,32768,1.8,44000000,46603377,0,direct,chrome,true,completed,none,2026-12-14T08:00:00Z,2026-12-14T08:00:01.800Z,true
+11111111-1111-4111-8111-111111111102,exp-lan-01,same_wifi,52428800,65536,8.2,49500000,51150048,0,direct,edge,true,completed,none,2026-12-14T08:01:00Z,2026-12-14T08:01:08.200Z,true
+11111111-1111-4111-8111-111111111103,exp-inet-01,cross_network,26214400,32768,11.5,18000000,18236104,0,direct,firefox,true,completed,none,2026-12-14T08:05:00Z,2026-12-14T08:05:11.500Z,true
+11111111-1111-4111-8111-111111111104,exp-relay-01,forced_relay,26214400,32768,21.4,10200000,9799775,0,relay,chrome,true,completed,none,2026-12-14T08:10:00Z,2026-12-14T08:10:21.400Z,true
+11111111-1111-4111-8111-111111111105,exp-hotspot-01,mobile_hotspot,10485760,16384,9.6,8900000,8738133,1,relay,chrome,true,completed,none,2026-12-14T08:15:00Z,2026-12-14T08:15:09.600Z,true
+11111111-1111-4111-8111-111111111106,exp-throt-01,throttled,26214400,32768,26.0,19000000,8065969,0,direct,edge,true,completed,none,2026-12-14T08:20:00Z,2026-12-14T08:20:26.000Z,true

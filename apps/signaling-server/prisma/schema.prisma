@@ -1,0 +1,205 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Phase 1-2 entities aligned to Blueprint Section 8.2
+model User {
+  id           String       @id @default(uuid()) @db.Uuid
+  email        String       @unique @db.VarChar(255)
+  passwordHash String       @map("password_hash")
+  displayName  String       @map("display_name") @db.VarChar(80)
+  status       String       @default("active") @db.VarChar(24)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  peerProfile         PeerProfile?
+  sessions            UserSession[]
+  ownedContacts       Contact[]              @relation("OwnerContacts")
+  contactedBy         Contact[]              @relation("TargetContacts")
+  sentInvitations     ConnectionInvitation[] @relation("RequesterInvitations")
+  receivedInvitations ConnectionInvitation[] @relation("InviteeInvitations")
+  peerSessionsAsA     PeerSession[]          @relation("PeerSessionsA")
+  peerSessionsAsB     PeerSession[]          @relation("PeerSessionsB")
+  consentRecords      ConsentRecord[]
+  experimentSessions  ExperimentSession[]
+  sentTransfers       TransferSession[]      @relation("SenderTransfers")
+
+  @@map("users")
+}
+
+model PeerProfile {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @unique @map("user_id") @db.Uuid
+  peerId         String   @unique @map("peer_id") @db.VarChar(16)
+  publicKey      String?  @map("public_key")
+  keyFingerprint String?  @map("key_fingerprint") @db.VarChar(64)
+  keyVersion     Int      @default(1) @map("key_version")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("peer_profiles")
+}
+
+model UserSession {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.VarChar(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("user_sessions")
+}
+
+model Contact {
+  id            String   @id @default(uuid()) @db.Uuid
+  ownerUserId   String   @map("owner_user_id") @db.Uuid
+  contactUserId String   @map("contact_user_id") @db.Uuid
+  trustState    String   @default("trusted") @map("trust_state") @db.VarChar(24)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  owner   User @relation("OwnerContacts", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  contact User @relation("TargetContacts", fields: [contactUserId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerUserId, contactUserId])
+  @@map("contacts")
+}
+
+model ConnectionInvitation {
+  id          String   @id @default(uuid()) @db.Uuid
+  requesterId String   @map("requester_id") @db.Uuid
+  inviteeId   String?  @map("invitee_id") @db.Uuid
+  tokenHash   String   @unique @map("token_hash") @db.VarChar(64)
+  status      String   @default("pending") @db.VarChar(20)
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  requester User  @relation("RequesterInvitations", fields: [requesterId], references: [id], onDelete: Cascade)
+  invitee   User? @relation("InviteeInvitations", fields: [inviteeId], references: [id], onDelete: SetNull)
+
+  @@index([inviteeId, status, expiresAt])
+  @@index([requesterId])
+  @@map("connection_invitations")
+}
+
+model PeerSession {
+  id        String    @id @default(uuid()) @db.Uuid
+  peerAId   String    @map("peer_a_id") @db.Uuid
+  peerBId   String    @map("peer_b_id") @db.Uuid
+  status    String    @default("pending") @db.VarChar(20)
+  routeType String    @default("unknown") @map("route_type") @db.VarChar(20)
+  startedAt DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  endedAt   DateTime? @map("ended_at") @db.Timestamptz(6)
+
+  peerA User @relation("PeerSessionsA", fields: [peerAId], references: [id], onDelete: Cascade)
+  peerB User @relation("PeerSessionsB", fields: [peerBId], references: [id], onDelete: Cascade)
+
+  @@index([peerAId, status])
+  @@index([peerBId, status])
+  @@map("peer_sessions")
+}
+
+model ConsentRecord {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  purpose       String   @db.VarChar(40)
+  status        Boolean  @default(false)
+  policyVersion String   @map("policy_version") @db.VarChar(20)
+  changedAt     DateTime @default(now()) @map("changed_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, purpose])
+  @@map("consent_records")
+}
+
+model ExperimentSession {
+  id                  String   @id @default(uuid()) @db.Uuid
+  userId              String   @map("user_id") @db.Uuid
+  participantCode     String   @map("participant_code") @db.VarChar(32)
+  scenarioCode        String   @map("scenario_code") @db.VarChar(32)
+  browserFamily       String   @map("browser_family") @db.VarChar(24)
+  browserVersionMajor Int?     @map("browser_version_major")
+  networkLabel        String?  @map("network_label") @db.VarChar(64)
+  startedAt           DateTime @default(now()) @map("started_at") @db.Timestamptz(6)
+  endedAt             DateTime? @map("ended_at") @db.Timestamptz(6)
+
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transfers TransferSession[]
+  samples   NetworkTelemetry[]
+
+  @@index([userId, startedAt])
+  @@map("experiment_sessions")
+}
+
+model TransferSession {
+  id                   String   @id @default(uuid()) @db.Uuid
+  senderId             String?  @map("sender_id") @db.Uuid
+  experimentId         String?  @map("experiment_id") @db.Uuid
+  anonTransferId       String   @unique @map("anon_transfer_id") @db.VarChar(64)
+  fileSizeBytes        BigInt   @map("file_size_bytes")
+  chunkSizeBytes       Int      @map("chunk_size_bytes")
+  durationSeconds      Float    @map("duration_seconds")
+  initialThroughputBps Float?   @map("initial_throughput_bps")
+  averageThroughputBps Float?   @map("average_throughput_bps")
+  reconnectCount       Int      @default(0) @map("reconnect_count")
+  routeType            String   @map("route_type") @db.VarChar(20)
+  browserFamily        String   @map("browser_family") @db.VarChar(24)
+  transferSuccess      Boolean  @map("transfer_success")
+  status               String   @db.VarChar(24)
+  failureReason        String   @default("none") @map("failure_reason") @db.VarChar(32)
+  startedAt            DateTime @map("started_at") @db.Timestamptz(6)
+  endedAt              DateTime @map("ended_at") @db.Timestamptz(6)
+
+  sender     User?              @relation("SenderTransfers", fields: [senderId], references: [id], onDelete: SetNull)
+  experiment ExperimentSession? @relation(fields: [experimentId], references: [id], onDelete: SetNull)
+  samples    NetworkTelemetry[]
+
+  @@index([startedAt, status])
+  @@index([experimentId])
+  @@map("transfer_sessions")
+}
+
+model NetworkTelemetry {
+  id                  String   @id @default(uuid()) @db.Uuid
+  transferId          String   @map("transfer_id") @db.Uuid
+  experimentId        String?  @map("experiment_id") @db.Uuid
+  sampledAt           DateTime @map("sampled_at") @db.Timestamptz(6)
+  rttMs               Float?   @map("rtt_ms")
+  throughputBps       Float?   @map("throughput_bps")
+  bytesSent           BigInt?  @map("bytes_sent")
+  bytesReceived       BigInt?  @map("bytes_received")
+  bufferedAmountBytes Int?     @map("buffered_amount_bytes")
+  routeType           String   @map("route_type") @db.VarChar(20)
+
+  transfer   TransferSession    @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  experiment ExperimentSession? @relation(fields: [experimentId], references: [id], onDelete: SetNull)
+
+  @@index([transferId, sampledAt])
+  @@index([experimentId, sampledAt])
+  @@map("network_telemetry")
+}
+
+model ModelRegistry {
+  id                   String   @id @default(uuid()) @db.Uuid
+  modelName            String   @map("model_name") @db.VarChar(80)
+  modelVersion         String   @unique @map("model_version") @db.VarChar(32)
+  featureSchemaVersion String   @map("feature_schema_version") @db.VarChar(20)
+  algorithm            String   @db.VarChar(64)
+  artifactUri          String   @map("artifact_uri")
+  metricsJson          Json     @map("metrics_json")
+  isActive             Boolean  @default(false) @map("is_active")
+  trainedAt            DateTime @default(now()) @map("trained_at") @db.Timestamptz(6)
+
+  @@index([modelName, isActive])
+  @@map("model_registry")
+}

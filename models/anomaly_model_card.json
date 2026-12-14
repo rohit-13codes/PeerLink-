@@ -1,0 +1,31 @@
+{
+  "model_name": "network_anomaly_detector",
+  "model_version": "v1.0.0",
+  "feature_schema_version": "1.0.0",
+  "algorithm": "IsolationForest + RollingRuleBaseline",
+  "features": [
+    "throughput_bps",
+    "rtt_ms",
+    "buffered_amount_bytes"
+  ],
+  "split_strategy": "GroupSplit(group_col='experiment_id')",
+  "train_normal_rows": 24,
+  "test_rows": 9,
+  "contains_synthetic_data": true,
+  "metrics": {
+    "rolling_rule_baseline": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_alarm_rate": 0.0
+    },
+    "isolation_forest": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_alarm_rate": 0.25
+    }
+  },
+  "advisory_disclaimer": "Outputs indicate unusual network conditions as advisory alerts only, not confirmed root-cause diagnosis.",
+  "trained_at": "2026-12-14T07:52:22.422079+00:00"
+}

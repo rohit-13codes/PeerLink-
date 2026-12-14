@@ -1,0 +1,60 @@
+{
+  "model_name": "transfer_duration_predictor",
+  "model_version": "v1.0.0",
+  "feature_schema_version": "1.0.0",
+  "selected_algorithm": "gradient_boosting",
+  "features": [
+    "file_size_bytes",
+    "chunk_size_bytes",
+    "early_throughput_bps_mean",
+    "early_throughput_trend_bps_per_sec",
+    "early_rtt_ms_mean",
+    "route_type",
+    "browser_family"
+  ],
+  "split_strategy": "GroupShuffleSplit(group_col='experiment_id')",
+  "train_rows": 12,
+  "test_rows": 4,
+  "train_groups": [
+    "exp-g1",
+    "exp-g3",
+    "exp-g4",
+    "exp-g5",
+    "exp-g7",
+    "exp-g8"
+  ],
+  "test_groups": [
+    "exp-g2",
+    "exp-g6"
+  ],
+  "contains_synthetic_data": true,
+  "beats_baseline": false,
+  "fallback_throughput_bps": 13350000.0,
+  "metrics": {
+    "naive_baseline": {
+      "mae_seconds": 0.633,
+      "rmse_seconds": 1.0526,
+      "mape": 0.0124,
+      "r2": 0.9985
+    },
+    "linear_regression": {
+      "mae_seconds": 15.1195,
+      "rmse_seconds": 18.0845,
+      "mape": 1.1104,
+      "r2": 0.5549
+    },
+    "random_forest": {
+      "mae_seconds": 13.6848,
+      "rmse_seconds": 19.1252,
+      "mape": 0.933,
+      "r2": 0.5023
+    },
+    "gradient_boosting": {
+      "mae_seconds": 13.2062,
+      "rmse_seconds": 15.9332,
+      "mape": 0.6034,
+      "r2": 0.6545
+    }
+  },
+  "trained_at": "2026-12-14T07:52:22.002533+00:00"
+}

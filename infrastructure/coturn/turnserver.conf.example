@@ -1,0 +1,35 @@
+# PeerLink coturn STUN/TURN configuration template (Linux VPS)
+# Copy to /etc/turnserver.conf or mount into Docker, and replace placeholder values.
+
+listening-port=3478
+tls-listening-port=5349
+
+# Use HMAC short-lived credentials matching TURN_SHARED_SECRET in apps/signaling-server/.env
+use-auth-secret
+static-auth-secret=REPLACE_WITH_LONG_RANDOM_SECRET
+realm=turn.example.com
+
+# Relay UDP port range (open UDP 49152-65535 on VPS firewall / security group)
+min-port=49152
+max-port=65535
+
+# Security & abuse protections (Blueprint Section 9.2)
+fingerprint
+no-loopback-peers
+no-multicast-peers
+stale-nonce=600
+no-tlsv1
+no-tlsv1_1
+
+# Resource quotas (tune per VPS bandwidth budget)
+user-quota=12
+total-quota=1200
+max-bps=5000000
+
+# TLS certificates for TURNS (5349/tcp)
+# cert=/etc/letsencrypt/live/turn.example.com/fullchain.pem
+# pkey=/etc/letsencrypt/live/turn.example.com/privkey.pem
+
+# Logging hygiene: avoid verbose credential/session logs in production
+no-stdout-log
+log-file=/var/log/turnserver.log

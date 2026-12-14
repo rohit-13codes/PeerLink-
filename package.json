@@ -1,0 +1,32 @@
+{
+  "name": "peerlink",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PeerLink — Decentralized Peer-to-Peer Communication and Intelligent Network Analytics Platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n web,api -c cyan,green \"npm --workspace=@peerlink/web run dev\" \"npm --workspace=@peerlink/signaling-server run dev\"",
+    "lint": "eslint .",
+    "typecheck": "npm --workspace=@peerlink/shared-types run typecheck && npm --workspace=@peerlink/messaging-protocol run typecheck && npm --workspace=@peerlink/webrtc-engine run typecheck && npm --workspace=@peerlink/transfer-engine run typecheck && npm --workspace=@peerlink/signaling-server run typecheck && npm --workspace=@peerlink/web run typecheck",
+    "test": "npm --workspace=@peerlink/messaging-protocol test && npm --workspace=@peerlink/webrtc-engine test && npm --workspace=@peerlink/transfer-engine test && npm --workspace=@peerlink/signaling-server test && npm --workspace=@peerlink/web test",
+    "test:e2e": "playwright test",
+    "build": "npm --workspace=@peerlink/shared-types run build && npm --workspace=@peerlink/messaging-protocol run build && npm --workspace=@peerlink/webrtc-engine run build && npm --workspace=@peerlink/transfer-engine run build && npm --workspace=@peerlink/signaling-server run build && npm --workspace=@peerlink/web run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@playwright/test": "^1.66.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.22.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.0.0",
+    "rollup": "npm:@rollup/wasm-node@^4.71.0",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@^4.71.0"
+  }
+}
