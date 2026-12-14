@@ -77,3 +77,27 @@ PeerLink is a browser-based peer-to-peer communication and file-sharing applicat
 ## Documentation
 
 Full specifications live in [`docs/`](docs/README.md) and engineering rules in [`AGENTS.md`](AGENTS.md).
+
+---
+
+## Screenshots
+
+### Dashboard & Identity QR
+![PeerLink Dashboard](docs/screenshots/01-dashboard.png)
+![PeerLink My Peer ID & QR Invitation](docs/screenshots/02-my-peer-id-qr.png)
+
+### WebRTC Connection, Real-Time P2P Messaging & SHA-256 File Sharing
+![PeerLink Connect to Peer](docs/screenshots/03-connect-webrtc.png)
+![PeerLink Real-Time P2P Messages](docs/screenshots/04-p2p-messages.png)
+![PeerLink Chunked File Transfers](docs/screenshots/05-file-transfers.png)
+
+### Network Diagnostics & PeerLink Intelligence (ML)
+![PeerLink Network Monitor](docs/screenshots/06-network-monitor.png)
+![PeerLink Intelligence ML](docs/screenshots/07-intelligence-ml.png)
+
+---
+
+## License
+
+This project is licensed under the **MIT License** — see the [`LICENSE`](LICENSE) file for details.
+
